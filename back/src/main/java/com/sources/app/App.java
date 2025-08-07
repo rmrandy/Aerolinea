@@ -1,6 +1,9 @@
 package com.sources.app;
 
 import com.sources.app.util.HibernateUtil;
+import com.sources.app.util.DataInitializer;
+import com.sources.app.handlers.DummyApiHandler;
+import com.sources.app.handlers.UsuarioHandler;
 import com.sun.net.httpserver.HttpServer;
 import org.hibernate.Session;
 import java.net.InetAddress;
@@ -64,14 +67,34 @@ public class App {
             e.printStackTrace();
         }
 
+        // Inicializar datos dummy
+        try {
+            DataInitializer.inicializarUsuarios();
+        } catch (Exception e) {
+            System.err.println("Error al inicializar datos dummy:");
+            e.printStackTrace();
+        }
+
         String ip = getLocalExternalIp();
 
-        // Solicitar puerto por consola
-        System.out.println("Ingrese el puerto para iniciar el servidor (predeterminado: 8080): ");
-        java.util.Scanner scanner = new java.util.Scanner(System.in);
-        String portInput = scanner.nextLine().trim();
+        // Obtener puerto de argumentos o solicitar por consola
+        int port = 8080; // Puerto por defecto
         
-        int port = portInput.isEmpty() ? 8080 : Integer.parseInt(portInput);
+        if (args.length > 0) {
+            try {
+                port = Integer.parseInt(args[0]);
+                System.out.println("Puerto configurado desde argumentos: " + port);
+            } catch (NumberFormatException e) {
+                System.err.println("Puerto inválido en argumentos, usando puerto por defecto: 8080");
+            }
+        } else {
+            // Solicitar puerto por consola solo si no se proporcionó como argumento
+            System.out.println("Ingrese el puerto para iniciar el servidor (predeterminado: 8080): ");
+            java.util.Scanner scanner = new java.util.Scanner(System.in);
+            String portInput = scanner.nextLine().trim();
+            
+            port = portInput.isEmpty() ? 8080 : Integer.parseInt(portInput);
+        }
 
         // Crear el servidor HTTP
         HttpServer server = HttpServer.create(new InetSocketAddress(ip, port), 0);
@@ -93,6 +116,18 @@ public class App {
             exchange.getResponseBody().write(response.getBytes());
             exchange.close();
         });
+
+        // Configurar endpoints dummy para pruebas
+        server.createContext("/api/test", new DummyApiHandler.TestConnectionHandler());
+        server.createContext("/api/flights", new DummyApiHandler.DummyFlightsHandler());
+        server.createContext("/api/users", new DummyApiHandler.DummyUsersHandler());
+
+        // Configurar endpoints de gestión de usuarios
+        server.createContext("/api/usuarios/registro", new UsuarioHandler.RegistroHandler());
+        server.createContext("/api/usuarios/login", new UsuarioHandler.LoginHandler());
+        server.createContext("/api/usuarios", new UsuarioHandler.ListarUsuariosHandler());
+        server.createContext("/api/usuarios/estadisticas", new UsuarioHandler.EstadisticasHandler());
+        server.createContext("/api/usuarios/verificar-email", new UsuarioHandler.VerificarEmailHandler());
 
         // Configurar el executor
         server.setExecutor(null);

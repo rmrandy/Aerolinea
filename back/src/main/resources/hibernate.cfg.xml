@@ -4,8 +4,8 @@
         <!-- JDBC Database connection settings -->
         <property name="hibernate.connection.driver_class">oracle.jdbc.driver.OracleDriver</property>
         <!-- Example URL for Oracle XE; update host, port, and SID/service name as needed -->
-        <property name="hibernate.connection.url">jdbc:oracle:thin:@//64.225.58.196:1521/XEPDB1</property>
-        <property name="hibernate.connection.username">aerolinea</property>
+        <property name="hibernate.connection.url">jdbc:oracle:thin:@//34.72.15.145:1521/XE</property>
+        <property name="hibernate.connection.username">admin</property>
         <property name="hibernate.connection.password">123</property>
         
         <!-- Connection pool settings (optional) -->
@@ -28,6 +28,6 @@
         <property name="hibernate.c3p0.idle_test_period">3000</property>
 
         <!-- Mapping your entity classes -->
-        <!-- Las entidades se agregarán aquí cuando se creen -->
+        <mapping class="com.sources.app.entities.Usuario"/>
     </session-factory>
 </hibernate-configuration>
